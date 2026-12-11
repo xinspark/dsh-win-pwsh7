@@ -100,8 +100,11 @@ DSH 验证，`client.js` 里的界面字典刷新页面即可。
   实机 `chcp` 936、嵌套中文正常、`pwsh7_status` 正常；新增 [经验 09](docs/experience/09-文件名带哈希.md)；
   四套门全绿（native 40 项、文档 25 篇）。
   **本机 profile 已装 0.3.1**（`file:…/dsh-win-pwsh7-0.3.1.tgz`；与 registry tarball
-  逐文件比对 `0 missing / 0 different / 0 extra`）。运行时文件与 0.3.0 逐字节相同，所以宿主不必重启：
-  下一次启动读到的 manifest 才是 0.3.1，行为没有任何变化。回滚材料：
+  逐文件比对 `0 missing / 0 different / 0 extra`）。2026-12-12 04:52:45 重启后复核：`chcp` 报 936、四组编码（`-Command`、ASCII 脚本
+  `-File`、带 BOM 脚本 `-File`、嵌套 `pwsh -File`）中文全正常、`pwsh` 的 `&&` 链通过、
+  `pwsh7_status` 正常，宿主日志出现 `host.kernel.dsh-win-pwsh7` 的加载记录。
+  一条诚实的边界：**版本号本身不可直接观测** —— 日志不带版本字段，且运行时文件与 0.3.0
+  逐字节相同，所以这一格是「安装目录 0.3.1 + 启动晚于安装」的推断，不是直接读数。回滚材料：
   `node_modules/dsh-win-pwsh7.bak-0.3.0`、`package.json.bak-20261212-0447`、
   `pnpm-lock.yaml.bak-20261212-0447`。
 - 0.3.0 已发布（2026-11-19）：npm `dist-tags.latest = 0.3.0`，`gitHead = f9a4384`，25 个文件，
