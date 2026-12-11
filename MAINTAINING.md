@@ -87,7 +87,15 @@ DSH 验证，`client.js` 里的界面字典刷新页面即可。
 
 ## 7. 当前状态（事实）
 
-- **0.3.0 已发布（2026-11-19）**：npm `dist-tags.latest = 0.3.0`，`gitHead = f9a4384`，25 个文件，
+- **0.3.1（本地完成，未发布）**：实例更新到 DSH `0.2.3-alpha.4`（桌面壳 2.0.25-next，
+  `app.asar` 365,931,474 字节）。native 门**先红后绿**：`dsh-tools` 把实现搬进内容哈希命名的
+  `lib/shared-DzeEFgIh.js`（`lib/pipeline.js` 只剩 357 字节重导出），门读固定文件名 → 改为扫描
+  `lib/**/*.js` 并给顺序断言加显式判据，40/40 全过。`dsh.verifiedAgainst` 抬到 `0.2.3-alpha.4`；
+  包级对账 `--from 0.2.2-rc.5`：**74 个文件 / 8 个包**有代码变化，4 个包逐字节相同，契约全部保持
+  （`ENCODING_PREAMBLE` 未变、`pwshPath` getter 与缓存字段在、`TOOL_PWSH` 仍 1010）；
+  实机 `chcp` 936、嵌套中文正常、`pwsh7_status` 正常；新增 [经验 09](docs/experience/09-文件名带哈希.md)；
+  四套门全绿（native 40 项、文档 25 篇）。
+- 0.3.0 已发布（2026-11-19）：npm `dist-tags.latest = 0.3.0`，`gitHead = f9a4384`，25 个文件，
   `shasum = e7db8b2b1ab0ac7526acb7b1c518f454b4c4fec5`，`integrity = sha512-zTv1t6YEt…`，带 SLSA
   provenance（Trusted Publishing）；Actions `ci` run `44441084461`、`publish` run `44441090815` 均 success；
   Release <https://github.com/XinSpark/dsh-win-pwsh7/releases/tag/v0.3.0>；issue #1 已关闭并留下复核记录。

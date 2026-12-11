@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.3.1 — re-verified on DSH 0.2.3-alpha.4, and the gate stops remembering file names
+
+- **The native gate discovers its sources instead of remembering them.** 0.2.3-alpha.4 moved the
+  tool pipeline into `dsh-tools/lib/shared-DzeEFgIh.js` — a **content-hashed** file name that is
+  different on every upstream build — leaving `lib/pipeline.js` as a 357-byte re-export. The gate
+  still read a fixed `['lib/index.js', 'lib/pipeline.js']`, so it reported the guard contract as
+  broken while the contract (`tools/pre-execute` → `checkGuards` → `Error: ${denialReason}`) was
+  intact in the split file. It now scans every `.js` under the package's `lib/`, and the ordering
+  assertion fails with an explicit message if the waterfall and the guard reader ever land in
+  different files. The judgement itself did not move: same symbols, same order, wider evidence.
+- **Baseline moved to DSH 0.2.3-alpha.4** (desktop shell 2.0.25-next, `app.asar` 365,931,474
+  bytes). `dsh.verifiedAgainst` is now `0.2.3-alpha.4`; `engines.dsh` stays
+  `>=0.2.1-rc.3 <0.3.0-0`, which covers the build — the plugin loaded on it unmodified.
+- **Measured, not assumed.** `node tools/reconcile-build.mjs --from 0.2.2-rc.5` reports 74 changed
+  files across 8 of the 12 packages: a minor release that really moved code. Every contract the
+  plugin leans on still holds — `ENCODING_PREAMBLE` unchanged, the executor's `declaredPwshPath`
+  / `resolvedPwshPath` cache and `get pwshPath()` present, `TOOL_PWSH` still 1010, the tool still
+  registered as `pwsh`.
+- **No plugin runtime code changed.** Four gates green on the new build (host, client, native 40,
+  docs 24). Live check on the running instance: `chcp` reports 936 (the bridge has been gone since
+  0.3.0), a nested `powershell` prints Chinese correctly, `pwsh7_status` reports the Store family
+  alias with nothing to configure.
+
 ## 0.3.0 — the UTF-8 console bridge is gone
 
 - **Breaking: `Config.utf8Console` is removed**, together with `lib/utf8-console-bridge.js`,

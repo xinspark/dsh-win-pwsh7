@@ -17,7 +17,7 @@
  * bare `Cannot find package`.
  */
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { register } from 'node:module'
@@ -87,15 +87,38 @@ function trySource(name, relative) {
   }
 }
 
-/** The tool pipeline: one file up to 0.2.1, split into `lib/pipeline.js` from 0.2.2. */
-function pipeline() {
-  return ['lib/index.js', 'lib/pipeline.js'].map((relative) => trySource('dsh-tools', relative)).join('\n')
+/**
+ * Every `.js` file under a package's `lib/`, keyed by its path relative to the package.
+ *
+ * The harness decides for itself how to split a package's implementation, and since 0.2.3-alpha.4 it
+ * also names the split file after its content hash (`lib/shared-DzeEFgIh.js`). A remembered list of
+ * paths therefore stops matching for a reason that has nothing to do with the contract: discover the
+ * sources, do not remember them.
+ */
+function libSources(name) {
+  const sources = new Map()
+  const walk = (directory, prefix) => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const relative = prefix === '' ? entry.name : `${prefix}/${entry.name}`
+      if (entry.isDirectory()) walk(join(directory, entry.name), relative)
+      else if (entry.name.endsWith('.js')) sources.set(`lib/${relative}`, readFileSync(join(directory, entry.name), 'utf8'))
+    }
+  }
+  walk(join(packageDir(name), 'lib'), '')
+  return sources
 }
 
-/** The single file that hosts the pre-execute waterfall in this build. */
+/** Every lib source of the tool package joined: "does this symbol exist anywhere in the code". */
+function pipeline() {
+  return [...libSources('dsh-tools').values()].join('\n')
+}
+
+/** The one lib file that hosts the pre-execute waterfall in this build (empty when none does). */
 function pipelineFile() {
-  const split = trySource('dsh-tools', 'lib/pipeline.js')
-  return split === '' ? trySource('dsh-tools', 'lib/index.js') : split
+  for (const source of libSources('dsh-tools').values()) {
+    if (/tools\/pre-execute/u.test(source)) return source
+  }
+  return ''
 }
 
 let checks = 0
@@ -155,9 +178,10 @@ async function run() {
   })
   check('guards are read after the pre-execute waterfall', () => {
     const text = pipelineFile()
+    assert.ok(text !== '', 'no lib file hosts the pre-execute waterfall; the gate cannot be refreshed before a pwsh call')
     const waterfall = text.search(/tools\/pre-execute/u)
     const read = text.search(new RegExp(`${guardReader}\\(`, 'u'))
-    assert.ok(waterfall >= 0, 'the pre-execute waterfall is gone; the gate cannot be refreshed before a pwsh call')
+    assert.ok(read >= 0, `${guardReader} left the file that hosts the waterfall — compare the two placements explicitly`)
     assert.ok(read > waterfall, 'guards run before the pre-execute waterfall, so a stale reading would decide the call')
   })
   check('restrict refuses a plain-context caller', () => {
