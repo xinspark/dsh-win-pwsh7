@@ -99,8 +99,11 @@ DSH 验证，`client.js` 里的界面字典刷新页面即可。
   （`ENCODING_PREAMBLE` 未变、`pwshPath` getter 与缓存字段在、`TOOL_PWSH` 仍 1010）；
   实机 `chcp` 936、嵌套中文正常、`pwsh7_status` 正常；新增 [经验 09](docs/experience/09-文件名带哈希.md)；
   四套门全绿（native 40 项、文档 25 篇）。
-  **本机 profile 仍装 0.3.0**：两版的运行时文件逐字节相同（0.3.1 只改了门脚本与文档），
-  所以没有为这一版再重启实例；下次重启如需与发布版完全一致，按 tarball 安装流程替换即可。
+  **本机 profile 已装 0.3.1**（`file:…/dsh-win-pwsh7-0.3.1.tgz`；与 registry tarball
+  逐文件比对 `0 missing / 0 different / 0 extra`）。运行时文件与 0.3.0 逐字节相同，所以宿主不必重启：
+  下一次启动读到的 manifest 才是 0.3.1，行为没有任何变化。回滚材料：
+  `node_modules/dsh-win-pwsh7.bak-0.3.0`、`package.json.bak-20261212-0447`、
+  `pnpm-lock.yaml.bak-20261212-0447`。
 - 0.3.0 已发布（2026-11-19）：npm `dist-tags.latest = 0.3.0`，`gitHead = f9a4384`，25 个文件，
   `shasum = e7db8b2b1ab0ac7526acb7b1c518f454b4c4fec5`，`integrity = sha512-zTv1t6YEt…`，带 SLSA
   provenance（Trusted Publishing）；Actions `ci` run `44441084461`、`publish` run `44441090815` 均 success；
