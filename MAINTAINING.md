@@ -99,7 +99,12 @@ DSH 验证，`client.js` 里的界面字典刷新页面即可。
   `dsh.verifiedAgainst` → `0.3.0-rc.1`；包级对账 `--from 0.2.3-alpha.4`：**40 个文件 / 6 个包**
   有代码变化，6 个包逐字节相同；native 门 40/40（guard 三件套仍在 `shared-DQyaYz78.js:1461/1477/1486`，
   行号与上一版 chunk 相同）；四套门全绿（native 40 项、文档 26 篇）；新增
-  [经验 10](docs/experience/10-提到不等于调用.md)。**待实机复核**（需装 0.3.2 并重启）。
+  [经验 10](docs/experience/10-提到不等于调用.md)。
+  **本机 profile 已装 0.3.2 并重启实测**（宿主进程 17:35:53，晚于 17:35 的安装）：日志无
+  `bundle.skipped`、`plugin.snapshot` 报 `fiberPhase:"active"`、`chcp` 936、`pwsh` 7.6.9 +
+  `&&` 链、编码四组正常、`pwsh7_status` 正常；安装副本与本地 tarball **0/0/0**。回滚材料：
+  `node_modules/dsh-win-pwsh7.bak-0.3.1`、`package.json.bak-20261213-1735`、
+  `pnpm-lock.yaml.bak-20261213-1735`。**尚未发布到 npm**。
 - **0.3.1 已发布（2026-12-12）**：npm `dist-tags.latest = 0.3.1`，`gitHead = 086e7c0`，25 个文件，
   `shasum = 9e7567228a6ca7d2c99295a0570d9e7652970ecd`，带 SLSA provenance；Actions `ci` run
   `48860625629`、`publish` run `48860636427` 均 success；Release
