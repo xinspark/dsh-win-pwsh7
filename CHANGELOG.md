@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — verified on DSH 0.3.0-rc.1
+
+- **Baseline moved to DSH 0.3.0-rc.1.** `dsh.verifiedAgainst` is now `0.3.0-rc.1`, and
+  `engines.dsh` widens to `>=0.2.1-rc.3 <0.4.0-0`, so the loader no longer skips the bundle on the
+  0.3 line.
+- **Measured, not assumed.** `node tools/reconcile-build.mjs --from 0.2.3-alpha.4` reports 40
+  changed files across 6 of the 12 packages: five `lib/index.js` files moved and the `dsh-tools`
+  pipeline content-hash name rotated again (`lib/shared-DzeEFgIh.js` → `lib/shared-DQyaYz78.js`).
+  Every contract the plugin leans on still holds — `tools/check-native-contracts.mjs` passes 40/40
+  on the installed build, with the host, client and docs gates green beside it.
+- **No plugin runtime code changed.**
+
 ## 0.3.1 — re-verified on DSH 0.2.3-alpha.4, and the gate stops remembering file names
 
 - **The native gate discovers its sources instead of remembering them.** 0.2.3-alpha.4 moved the
