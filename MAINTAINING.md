@@ -87,6 +87,19 @@ DSH 验证，`client.js` 里的界面字典刷新页面即可。
 
 ## 7. 当前状态（事实）
 
+- **0.3.2（本地完成，未发布）**：实例更新到 DSH `0.3.0-rc.1`（桌面壳 2.0.27-next，`app.asar`
+  378,731,833 字节）。旧版被 `engines.dsh`（当时 `<0.3.0-0`）挡住：profile 日志
+  `2026-12-13T08:50:10.421Z` 记 `bundle.skipped`，两个工具 / gate / 插件页 / Remote 端点全不在；
+  同一台机器的上一次启动（`0.2.3-alpha.4`）有 7 条正常记录，构成对照。本轮做了两件事：
+  ① **修门禁的「提到 vs 调用」缺陷**（0.3.1 引入：`pipelineFile()` 命中了 `lib/index.js` 的 JSDoc
+  注释，顺序断言实为「注释位置 vs 方法定义」的假绿），改为要求真实的 `waterfall(…, "tools/pre-execute", …)`
+  调用与 `\.checkGuards\(` 调用；两个负向对照证明它在工作；
+  ② `engines.dsh` → `>=0.2.1-rc.3 <0.4.0-0`（按次版本划，`check-host.mjs` 的既有判据；
+  初稿用 `<0.3.1-0` 被该门否决——收紧上界会让每个 DSH 补丁都变成一次静默消失，即经验 01）。
+  `dsh.verifiedAgainst` → `0.3.0-rc.1`；包级对账 `--from 0.2.3-alpha.4`：**40 个文件 / 6 个包**
+  有代码变化，6 个包逐字节相同；native 门 40/40（guard 三件套仍在 `shared-DQyaYz78.js:1461/1477/1486`，
+  行号与上一版 chunk 相同）；四套门全绿（native 40 项、文档 26 篇）；新增
+  [经验 10](docs/experience/10-提到不等于调用.md)。**待实机复核**（需装 0.3.2 并重启）。
 - **0.3.1 已发布（2026-12-12）**：npm `dist-tags.latest = 0.3.1`，`gitHead = 086e7c0`，25 个文件，
   `shasum = 9e7567228a6ca7d2c99295a0570d9e7652970ecd`，带 SLSA provenance；Actions `ci` run
   `48860625629`、`publish` run `48860636427` 均 success；Release

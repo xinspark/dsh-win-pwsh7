@@ -1,5 +1,48 @@
 # Changelog
 
+## 0.3.2 — the gate proved a comment, and `engines.dsh` had to move
+
+- **Breaking for the range, not the code: `engines.dsh` is now `>=0.2.1-rc.3 <0.4.0-0`.** The
+  instance moved from `0.2.3-alpha.4` to **`0.3.0-rc.1`**, which fell outside the old
+  `<0.3.0-0` bound. The host did exactly what that bound asks for: `bundle.skipped`, with
+  `Plugin dsh-win-pwsh7@0.3.1 is incompatible with dsh 0.3.0-rc.1` in the profile log — the two
+  tools, the gate, the plugin page and the Remote endpoint were all absent. The first draft of
+  this release used `<0.3.1-0` ("cover only what was measured") and the host gate rejected it:
+  `check-host.mjs` pins the bound to the next **minor**, because a tight bound turns every DSH
+  patch into another silent disappearance — the exact failure 0.2.5 shipped with (experience 01).
+  The unmeasured surface is protected by the **gate**, not by the bound: the private fields this
+  plugin refreshes (`declaredPwshPath` / `resolvedPwshPath`), the `pwshPath` getter, the two slot
+  names and the row-config key are all asserted there, so a future build that moves them surfaces
+  as a red gate instead of a broken user.
+- **The ordering gate was passing for the wrong reason.** 0.3.1 replaced the remembered file list
+  with a `lib/**/*.js` scan, but `pipelineFile()` returned the first file that **mentions**
+  `tools/pre-execute` — and `lib/index.js` has a JSDoc line saying
+  `fails as UNKNOWN_TOOL before tools/pre-execute`. So the assertion compared a comment offset
+  against a method definition and went green, while the real ordering evidence sat in the
+  content-hashed chunk. It now demands an actual
+  `waterfall(<carrier>, "tools/pre-execute", …)` **call**, and reads the guard through
+  `\.checkGuards\(` so a definition cannot stand in for a call. Two negative controls prove it:
+  a criterion that never matches goes red on the missing waterfall, and reverting **only**
+  `pipelineFile` to the loose form goes red on `checkGuards left the file that evaluates the
+  waterfall` — the two edits only work together.
+- **Verified on the new build.** Native gate **40/40** on `0.3.0-rc.1`; the guard triple sits at
+  `shared-DQyaYz78.js:1461 / 1477 / 1486` — the same line numbers as the previous chunk, so the
+  re-split moved no contract. `ENCODING_PREAMBLE` unchanged (the 0.3.0 bridge removal still
+  holds), the executor's `get pwshPath()` / `declaredPwshPath` / `resolvedPwshPath` all present,
+  and both client slots still declared and rendered.
+- **Upstream breaking changes that do not touch this plugin.** `dsh-tools` renamed
+  `EnvironmentUnsupportedError` / `EnvironmentUnavailableError` to `Host*` and
+  `ToolDefinition.environment` to `host` (recorded upstream in
+  `dsh/docs/upgrade-guide/v0.2.3-alpha.4/exec-host-rename/guide.md`); the plugin imports only
+  `defineTool` and never mentions either name. The 0.3.0 line's only registered breaking change is
+  the removal of `dsh-client-ui-rewind`.
+- **What `<0.4.0-0` deliberately accepts.** It admits `0.3.0` final and any later `0.3.x`, none of
+  which has been measured. The trade is explicit: a tight bound guarantees a user-visible
+  disappearance on every DSH patch, whereas a loose bound risks a *silent* misbehaviour in a build
+  nobody exercised — and those are precisely the things the native gate asserts against. The
+  standing rule is unchanged: after **any** DSH update, run the 40-check gate and one real
+  `pwsh7_status` call before trusting the range.
+
 ## 0.3.1 — re-verified on DSH 0.2.3-alpha.4, and the gate stops remembering file names
 
 - **The native gate discovers its sources instead of remembering them.** 0.2.3-alpha.4 moved the

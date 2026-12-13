@@ -108,15 +108,36 @@ function libSources(name) {
   return sources
 }
 
+/**
+ * An actual `waterfall(<carrier>, "tools/pre-execute", …)` call. Anchored on the member call and
+ * its event-name argument together, so prose about the event cannot satisfy it.
+ */
+const WATERFALL_CALL = /waterfall\([^)]*["'`]tools\/pre-execute["'`]/u
+
+/**
+ * A guard read as a **call** (`this.tools.checkGuards(exec)`), not the method definition
+ * (`checkGuards(exec) {`). The leading dot is what separates the two.
+ * @param name - the reader name the runtime advertises.
+ */
+const guardReadCall = (name) => new RegExp(`\\.${name}\\(`, 'u')
+
 /** Every lib source of the tool package joined: "does this symbol exist anywhere in the code". */
 function pipeline() {
   return [...libSources('dsh-tools').values()].join('\n')
 }
 
-/** The one lib file that hosts the pre-execute waterfall in this build (empty when none does). */
+/**
+ * The one lib file that **evaluates** the pre-execute waterfall in this build (empty when none does).
+ *
+ * "Mentions the event name" is not the same thing as "evaluates the waterfall": `lib/index.js`
+ * carries a JSDoc line that says `fails as UNKNOWN_TOOL before tools/pre-execute`, and matching on
+ * the bare string picked *that* comment, so the ordering assertion below compared a comment
+ * position against a method definition and passed for the wrong reason (0.3.1 → 0.3.2 fix). A
+ * mention and a call are different facts; this asks for the call.
+ */
 function pipelineFile() {
   for (const source of libSources('dsh-tools').values()) {
-    if (/tools\/pre-execute/u.test(source)) return source
+    if (WATERFALL_CALL.test(source)) return source
   }
   return ''
 }
@@ -178,10 +199,10 @@ async function run() {
   })
   check('guards are read after the pre-execute waterfall', () => {
     const text = pipelineFile()
-    assert.ok(text !== '', 'no lib file hosts the pre-execute waterfall; the gate cannot be refreshed before a pwsh call')
-    const waterfall = text.search(/tools\/pre-execute/u)
-    const read = text.search(new RegExp(`${guardReader}\\(`, 'u'))
-    assert.ok(read >= 0, `${guardReader} left the file that hosts the waterfall — compare the two placements explicitly`)
+    assert.ok(text !== '', 'no lib file evaluates the pre-execute waterfall; the gate cannot be refreshed before a pwsh call')
+    const waterfall = text.search(WATERFALL_CALL)
+    const read = text.search(guardReadCall(guardReader))
+    assert.ok(read >= 0, `${guardReader} left the file that evaluates the waterfall — compare the two placements explicitly`)
     assert.ok(read > waterfall, 'guards run before the pre-execute waterfall, so a stale reading would decide the call')
   })
   check('restrict refuses a plain-context caller', () => {

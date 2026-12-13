@@ -8,14 +8,44 @@ Public documentation starts at [docs/README.md](../README.md); the upgrade check
 
 ## Baseline
 
-- DSH build: **0.2.3-alpha.4** (every package below reports this version); desktop shell
-  **2.0.25-next**, `app.asar` 365,931,474 bytes (up from 273,991,626 on rc.5 — this archive really
-  did change).
-- Plugin baseline: **0.3.1** (`package.json` `dsh.verifiedAgainst` = **0.2.3-alpha.4**). 0.3.0
-  removed the UTF-8 console bridge on **0.2.2-rc.5**; 0.2.11 was the probe-cost release on
-  **0.2.2-rc.3** and added the three slot checks; 0.2.10 was baseline-only on that same build;
-  0.2.9 shipped against **0.2.2-rc.1**; 0.2.5 was verified against **0.2.1-rc.3 / rc.4**.
+- DSH build: **0.3.0-rc.1** (every package below reports this version); desktop shell
+  **2.0.27-next**, `app.asar` 378,731,833 bytes.
+- Plugin baseline: **0.3.2** (`package.json` `dsh.verifiedAgainst` = **0.3.0-rc.1**), with
+  `engines.dsh` at `>=0.2.1-rc.3 <0.3.1-0`. 0.3.1 was `0.2.3-alpha.4`; 0.3.0 removed the UTF-8
+  console bridge on **0.2.2-rc.5**; 0.2.11 was the probe-cost release on **0.2.2-rc.3** and added
+  the three slot checks; 0.2.9 shipped against **0.2.2-rc.1**; 0.2.5 was verified against
+  **0.2.1-rc.3 / rc.4**.
 - The plugin itself is installed from a tarball; this file is about the **harness**, not the plugin.
+
+### Package-level reconciliation, 0.2.3-alpha.4 → 0.3.0-rc.1
+
+`node tools/reconcile-build.mjs --from 0.2.3-alpha.4` — **code moved**: 40 files across 6 of the
+12 packages (`dsh-tools`, `dsh-pwsh-local`, `dsh-shell`, `dsh-config-editor`, `dsh-system-prompt`,
+`dsh-agent`), which is what crossing a minor should look like.
+
+Three findings, in order of how much they matter to a plugin author:
+
+1. **This was a *blocked* upgrade, not a broken one.** `0.3.0-rc.1` fell outside
+   `engines.dsh = ">=0.2.1-rc.3 <0.3.0-0"`, so the host skipped the bundle
+   (`dsh-app-boot/lib/index.js:9654` throws, `:9663` records it in `skippedBundles`). The profile
+   log carries `Plugin dsh-win-pwsh7@0.3.1 is incompatible with dsh 0.3.0-rc.1`. The gate and
+   every contract were fine the whole time — which is only knowable because the gate runs
+   standalone. The range is now `<0.3.1-0`.
+2. **The content-hashed chunk moved again** (`shared-DzeEFgIh.js` → `shared-DQyaYz78.js`) while
+   the three guard lines stayed at **1461 / 1477 / 1486** — the same numbers. That is now the
+   evidence that a re-split moved no contract, instead of a path to remember.
+3. **Reading a JSDoc mention as a call site is a real trap.** See
+   [experience 10](../experience/10-提到不等于调用.md): the ordering assertion in 0.3.1 matched
+   `lib/index.js`'s prose and passed for the wrong reason.
+
+Upstream breaking changes in this jump: `dsh-tools` renamed `EnvironmentUnsupportedError` /
+`EnvironmentUnavailableError` to `HostUnsupportedError` / `HostUnavailableError`, and
+`ToolDefinition.environment` → `host`, `ctx.tools.setEnvironments` → `setHosts` — documented
+upstream in `dsh/docs/upgrade-guide/v0.2.3-alpha.4/exec-host-rename/guide.md`. This plugin
+imports only `defineTool` and mentions none of them. Pure additions worth tracking: `dsh-shell`
+and `dsh-pwsh-local` now expose `get program(): ShellProgram` — a public seam for "which
+executable a command runs on", and the eventual replacement for the private `pwshPath` getter
+this plugin reads.
 
 ### Package-level reconciliation, 0.2.2-rc.5 → 0.2.3-alpha.4
 
@@ -71,28 +101,29 @@ comparable with the rc.1 table; hashes are:
 
 File counts and bytes are the package subtree inside `app.asar`; `lib/index.js sha256` is the first
 16 hex characters of the file the contract was read from. Recompute them on the next upgrade
-instead of trusting this table. Eight of the twelve rows moved with rc.5 → alpha.4; the four that
-did not (`dsh-pwsh-sandbox`, `dsh-shell`, `dsh-subprocess`, `dsh-scope`) are exactly the packages
-the reconciliation reported as byte-identical — the table and the tool agree.
+instead of trusting this table. Six of the twelve rows moved with alpha.4 → 0.3.0-rc.1; the six
+that did not (`dsh-pwsh-sandbox`, `dsh-tool-pwsh`, `dsh-jobs`, `dsh-jobs-local`,
+`dsh-subprocess`, `dsh-scope`) are exactly the packages the reconciliation reported as
+byte-identical — the table and the tool agree.
 
 | Package | Version | Files / bytes | `lib/index.js` sha256(16) |
 |---|---|---|---|
-| dsh-tools | 0.2.3-alpha.4 | 30 / 381,780 | `3b8f1eb441940639` |
-| dsh-pwsh-sandbox | 0.2.3-alpha.4 | 16 / 49,255 | `bed19d2cea875b15` |
-| dsh-tool-pwsh | 0.2.3-alpha.4 | 17 / 122,293 | `112895a8c7db4162` |
-| dsh-pwsh-local | 0.2.3-alpha.4 | 16 / 69,103 | `0b9709438f5a3ac9` |
-| dsh-shell | 0.2.3-alpha.4 | 9 / 46,553 | `6c5aa32fda2d92ef` |
-| dsh-jobs | 0.2.3-alpha.4 | 18 / 72,549 | `40ee765cbae121ee` |
-| dsh-jobs-local | 0.2.3-alpha.4 | 18 / 106,604 | `025488230a7e6d36` |
-| dsh-config-editor | 0.2.3-alpha.4 | 170 / 635,493 | `e0fd441352813b83` |
-| dsh-system-prompt | 0.2.3-alpha.4 | 17 / 125,471 | `946b9d981c1bc761` |
-| dsh-subprocess | 0.2.3-alpha.4 | 11 / 66,469 | `04ae23eb9704bb8b` |
-| dsh-agent | 0.2.3-alpha.4 | 30 / 210,500 | `d7e257f6db909a39` |
-| dsh-scope | 0.2.3-alpha.4 | 8 / 44,502 | `2829df71d76e0894` |
+| dsh-tools | 0.3.0-rc.1 | 30 / 380,254 | `836457f3df579106` |
+| dsh-pwsh-sandbox | 0.3.0-rc.1 | 16 / 49,200 | `bed19d2cea875b15` |
+| dsh-tool-pwsh | 0.3.0-rc.1 | 17 / 122,149 | `112895a8c7db4162` |
+| dsh-pwsh-local | 0.3.0-rc.1 | 16 / 69,443 | `949ec314bb305df3` |
+| dsh-shell | 0.3.0-rc.1 | 9 / 47,758 | `258ec42b4392ba14` |
+| dsh-jobs | 0.3.0-rc.1 | 18 / 72,503 | `40ee765cbae121ee` |
+| dsh-jobs-local | 0.3.0-rc.1 | 18 / 106,522 | `025488230a7e6d36` |
+| dsh-config-editor | 0.3.0-rc.1 | 170 / 643,303 | `344dc25df017178e` |
+| dsh-system-prompt | 0.3.0-rc.1 | 17 / 126,349 | `8b77eb8261320dcd` |
+| dsh-subprocess | 0.3.0-rc.1 | 11 / 66,435 | `04ae23eb9704bb8b` |
+| dsh-agent | 0.3.0-rc.1 | 30 / 210,456 | `337db845f34d0525` |
+| dsh-scope | 0.3.0-rc.1 | 8 / 44,483 | `2829df71d76e0894` |
 
 `dsh-tools/lib/pipeline.js` has been a 357-byte re-export since 0.2.3-alpha.4; the implementation
-lives in `lib/shared-<content hash>.js`. The contract below cites symbols — never a file name and
-never a hash.
+lives in `lib/shared-<content hash>.js` (`shared-DQyaYz78.js` as of 0.3.0-rc.1). The contract
+below cites symbols — never a file name and never a hash.
 
 ## Contracts the plugin relies on
 
@@ -142,8 +173,8 @@ gate is green. Do not claim a build is verified against a DSH version the gate h
 
 ## Known limits
 
-- The rc.1 → rc.3, rc.3 → rc.5 and rc.5 → 0.2.3-alpha.4 snapshots live in this file (the delta
-  sections above).
+- The rc.1 → rc.3, rc.3 → rc.5, rc.5 → alpha.4 and alpha.4 → 0.3.0-rc.1 snapshots live in this
+  file (the delta sections above).
   Older tables live in git history; capture the current table before the next baseline jump.
 - The client slot names are checked against the live page, not by this gate; the client half's own
   gate covers its registrations. A slot rename remains a release-time inspection item.
