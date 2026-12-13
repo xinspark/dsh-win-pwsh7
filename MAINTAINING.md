@@ -87,7 +87,16 @@ DSH 验证，`client.js` 里的界面字典刷新页面即可。
 
 ## 7. 当前状态（事实）
 
-- **0.3.2（本地完成，未发布）**：实例更新到 DSH `0.3.0-rc.1`（桌面壳 2.0.27-next，`app.asar`
+- **0.3.2 已发布（2026-12-13）**：npm `dist-tags.latest = 0.3.2`，`gitHead = db09d35`，25 个文件，
+  `shasum = bd48f5802498be8c408fa92e089f3405bdfdb331`（与本地 `npm pack` 逐位相同），
+  `integrity = sha512-35HW85e…`，带 SLSA provenance；Actions `ci` run `49094123849`、`publish` run
+  `49094104393` 均 success；Release
+  <https://github.com/XinSpark/dsh-win-pwsh7/releases/tag/v0.3.2>。
+  ⚠️ 发布时序提示：`dist-tags` 从 `0.3.1` 翻到 `0.3.2` 用了约 **2–3 分钟**（比 0.3.1 那次的 ~105 秒更久），
+  期间 `npm view dsh-win-pwsh7@0.3.2` 返回 404 而 `0.3.1` 正常——**这不是失败信号**。
+  另：首次 `git push` main 遇到 `schannel: failed to receive handshake`，tag 却推成功了，
+  造成「tag 已发布、main 落后」的短暂状态；重试 push 后 `origin/main = db09d35` 与 tag 一致。
+  **发布依据（本地完成阶段）**：实例更新到 DSH `0.3.0-rc.1`（桌面壳 2.0.27-next，`app.asar`
   378,731,833 字节）。旧版被 `engines.dsh`（当时 `<0.3.0-0`）挡住：profile 日志
   `2026-12-13T08:50:10.421Z` 记 `bundle.skipped`，两个工具 / gate / 插件页 / Remote 端点全不在；
   同一台机器的上一次启动（`0.2.3-alpha.4`）有 7 条正常记录，构成对照。本轮做了两件事：
