@@ -8,14 +8,25 @@ Public documentation starts at [docs/README.md](../README.md); the upgrade check
 
 ## Baseline
 
-- DSH build: **0.2.3-alpha.4** (every package below reports this version); desktop shell
-  **2.0.25-next**, `app.asar` 365,931,474 bytes (up from 273,991,626 on rc.5 — this archive really
-  did change).
-- Plugin baseline: **0.3.1** (`package.json` `dsh.verifiedAgainst` = **0.2.3-alpha.4**). 0.3.0
-  removed the UTF-8 console bridge on **0.2.2-rc.5**; 0.2.11 was the probe-cost release on
-  **0.2.2-rc.3** and added the three slot checks; 0.2.10 was baseline-only on that same build;
-  0.2.9 shipped against **0.2.2-rc.1**; 0.2.5 was verified against **0.2.1-rc.3 / rc.4**.
+- DSH build: **0.3.0-rc.1** (`app.asar` 243,496,048 bytes, down from 365,931,474 on
+  0.2.3-alpha.4 — a different build of the same channel).
+- Plugin baseline: **0.3.1** (`package.json` `dsh.verifiedAgainst` = **0.3.0-rc.1**). 0.3.1 was
+  verified against **0.2.3-alpha.4**; 0.3.0 removed the UTF-8 console bridge on **0.2.2-rc.5**;
+  0.2.11 was the probe-cost release on **0.2.2-rc.3** and added the three slot checks; 0.2.10 was
+  baseline-only on that same build; 0.2.9 shipped against **0.2.2-rc.1**; 0.2.5 was verified
+  against **0.2.1-rc.3 / rc.4**.
 - The plugin itself is installed from a tarball; this file is about the **harness**, not the plugin.
+
+### Package-level reconciliation, 0.2.3-alpha.4 → 0.3.0-rc.1
+
+`node tools/reconcile-build.mjs --from 0.2.3-alpha.4` — **code moved**: 40 files differ across 6 of
+the 12 packages — five `lib/index.js` files (`dsh-tools`, `dsh-pwsh-local`, `dsh-shell`,
+`dsh-config-editor`, `dsh-system-prompt`, `dsh-agent`) plus their `.d.ts`/map churn, and the
+`dsh-tools` pipeline content-hash name rotated again (`lib/shared-DzeEFgIh.js` dropped,
+`lib/shared-DQyaYz78.js` added). `tools/check-native-contracts.mjs` passes **40 / 40** on the
+installed build, so every symbol this plugin leans on still behaves. The per-package table below
+still records the 0.2.3-alpha.4 build until the next release regenerates it with
+`npm run check:reconcile`.
 
 ### Package-level reconciliation, 0.2.2-rc.5 → 0.2.3-alpha.4
 
