@@ -13,8 +13,8 @@
 ## 验证环境
 
 - Windows 10/11。
-- 已在 DSH **0.2.2-rc.5** 上验证（见 `package.json` 的 `dsh.verifiedAgainst`）。
-- 支持范围 `>=0.2.1-rc.3 <0.3.0-0`：收紧到"下一个预发布"会让 loader 在 DSH 每次小版本更新后**静默跳过**本插件
+- 已在 DSH **0.3.0-rc.2** 上验证（见 `package.json` 的 `dsh.verifiedAgainst`）。
+- 支持范围 `>=0.2.1-rc.3 <0.4.0-0`：收紧到"下一个预发布"会让 loader 在 DSH 每次小版本更新后**静默跳过**本插件
   （不装、不报错、`pwsh` 失去 gate），所以上界按**次版本**划。
 - 脚本安装需要 Microsoft Store 可用；手动安装只需要能打开 Store 页面。
 - 不需要管理员权限。

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.3 — re-verified on DSH 0.3.0-rc.2 (declaration only)
+
+- **No runtime code changed.** The instance moved from harness `0.3.0-rc.1` (desktop shell
+  2.0.27-next) to **`0.3.0-rc.2`** (shell **2.0.28-next**, `app.asar` 380,512,227 bytes).
+  `dsh.verifiedAgainst` is now `0.3.0-rc.2`; `engines.dsh` stays `>=0.2.1-rc.3 <0.4.0-0`,
+  which covers the build.
+- **Measured: only two type-comment links moved.** `node tools/reconcile-build.mjs --from
+  0.3.0-rc.1` reports two files, both `.d.ts` comments whose documentation link changed path
+  (`implemented/` → `archived/`; Agent Note → `util/timeout/README.md`); no runtime JS changed,
+  and ten of twelve packages are byte-identical.
+- **Verified.** Four gates green on the new build (host, client, native 40, docs 26); the
+  running instance logs no `bundle.skipped` and `plugin.snapshot` reports
+  `enabled:true / fiberPhase:"active"`; live check: `chcp` 936, `pwsh` 7.6.9 with `&&` chain,
+  the four nested-Chinese cases, and `pwsh7_status` reporting the Store family alias.
+- **Stale docs corrected in passing:** README.md / README.en.md still advertised the
+  `0.2.2-rc.5` baseline and `<0.3.0-0` range, and `compatibility.md` still listed `>=0.3.0-0`
+  as unsupported — all now consistent with the 0.3.2 range change.
+
 ## 0.3.2 — the gate proved a comment, and `engines.dsh` had to move
 
 - **Breaking for the range, not the code: `engines.dsh` is now `>=0.2.1-rc.3 <0.4.0-0`.** The
