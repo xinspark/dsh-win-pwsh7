@@ -87,12 +87,21 @@ DSH 验证，`client.js` 里的界面字典刷新页面即可。
 
 ## 7. 当前状态（事实）
 
-- **0.3.3（本地完成，未发布）**：实例更新到 DSH `0.3.0-rc.2`（桌面壳 2.0.28-next，`app.asar`
-  380,512,227 字节）。包级对账 `--from 0.3.0-rc.1` 仅 2 个 `.d.ts` 注释链接变化，运行时 JS 零变化；
-  四套门全绿（native 40 项、文档 26 篇）；实机 `chcp` 936、`pwsh` 7.6.9 + `&&` 链、编码四组正常、
-  `pwsh7_status` 正常；日志无 `bundle.skipped`，`plugin.snapshot` 报 `enabled:true / fiberPhase:"active"`。
-  纯声明发布：`version 0.3.3`、`verifiedAgainst 0.3.0-rc.2`、文档同步（并修正 README 与兼容矩阵里
-  的旧上界表述）。**待发布到 npm**。
+- **0.3.3 已发布（2026-12-15）**：npm `dist-tags.latest = 0.3.3`，`gitHead = ffe5139`，25 个文件，
+  `shasum = e444704162b10dd7a06ceec73726b2a6dccee31b`（与本地 `npm pack` 逐位相同），
+  `integrity = sha512-pJsAGVDk…`，带 SLSA provenance；Actions `ci` run `49381212339`、`publish` run
+  `49381221800` 均 success；Release
+  <https://github.com/XinSpark/dsh-win-pwsh7/releases/tag/v0.3.3>。
+  ⚠️ 发布时序：`dist-tags` 翻到 0.3.3 用了约 **7 分钟**（期间版本端点 404、`latest` 仍是 0.3.2；
+  工作流日志里已有 `+ dsh-win-pwsh7@0.3.3` 与 provenance——**不是失败信号**）。
+  **内容**：纯声明发布——`version 0.3.3`、`verifiedAgainst 0.3.0-rc.2`、文档同步（含修正 README 与
+  兼容矩阵里的旧上界表述）。实例更新到 DSH `0.3.0-rc.2`（桌面壳 2.0.28-next，`app.asar` 380,512,227 字节）；
+  包级对账 `--from 0.3.0-rc.1` 仅 2 个 `.d.ts` 注释链接变化，运行时 JS 零变化；四套门全绿
+  （native 40 项、文档 26 篇）。**本机 profile 已装 0.3.3**（与 registry tarball 0/0/0），重启复核
+  （宿主进程 04:17:04–44）：`chcp` 936、`pwsh` 7.6.9 + `&&` 链、编码四组正常、`pwsh7_status` 正常；
+  日志无 `bundle.skipped`，`host.kernel.dsh-win-pwsh7` 于 `2026-12-14T20:17:15.713Z` 写出 `Executor rows:`，
+  `plugin.snapshot` 报 `enabled:true / fiberPhase:"active"`。回滚材料：
+  `node_modules/dsh-win-pwsh7.bak-0.3.2`、`package.json.bak-20261215-0415`、`pnpm-lock.yaml.bak-20261215-0415`。
 - 0.3.2 已发布（2026-12-13）：npm `dist-tags.latest = 0.3.2`，`gitHead = db09d35`，25 个文件，
   `shasum = bd48f5802498be8c408fa92e089f3405bdfdb331`（与本地 `npm pack` 逐位相同），
   `integrity = sha512-35HW85e…`，带 SLSA provenance；Actions `ci` run `49094123849`、`publish` run
