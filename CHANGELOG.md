@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased — DSH 0.4.0-alpha.1
+
+- **`engines.dsh` is now `>=0.2.1-rc.3 <0.5.0-0`.** `0.4.0-alpha.1` falls outside the old
+  `<0.4.0-0` bound, so the loader skipped the bundle; the bound follows the minor line, as
+  `check-host.mjs` requires. `dsh.verifiedAgainst` is now `0.4.0-alpha.1` (npm package channel,
+  no desktop shell in this round).
+- **Client: the Remote namespace key follows DSH 0.4.** 0.4 names associated services with `:`
+  (`remote:<pkg>`) instead of `.` (`remote.<pkg>`); the dot form is still normalised today and
+  will be dropped later. The client half asks for `remote:dsh-win-pwsh7` first and falls back to
+  the dot key, so one bundle serves both 0.3 and 0.4 hosts. `check-client` now exercises the
+  colon key and adds a fallback check for the dot key.
+- **Measured: code moved, contracts intact.** `node tools/reconcile-build.mjs --from 0.3.0-rc.2`
+  reports 59 files across 8 of the 12 packages (`dsh-shell`, `dsh-config-editor`, `dsh-subprocess`
+  and `dsh-scope` stay byte-identical); the `dsh-tools` content-hashed chunk moved again
+  (`shared-DQyaYz78.js` → `shared-C64KO75P.js`) and the 40-check native gate stays green without
+  touching an assertion. None of the 0.4 breaking changes (`agentCarrier` removal,
+  `Workspace.path`, `agent/request-error`, `ctx.on` options) is used by this plugin.
+- **Verified.** Four gates green on 0.4.0-alpha.1 (host, client, native 40, docs 26).
+
 ## 0.3.3 — re-verified on DSH 0.3.0-rc.2 (declaration only)
 
 - **No runtime code changed.** The instance moved from harness `0.3.0-rc.1` (desktop shell

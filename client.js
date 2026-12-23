@@ -582,7 +582,10 @@ window.__ModuleLoader__.load({
               })
           }
           await mounting
-          const ns = ctx.get('remote.' + PACKAGE) || remote[PACKAGE]
+          // DSH 0.4 names associated services with `:` (`remote:<pkg>`); 0.3 hosts only know
+          // the dot form. Try the 0.4 key first and fall back to the dot key, which 0.4 still
+          // normalises, so one bundle serves both lines.
+          const ns = ctx.get('remote:' + PACKAGE) || ctx.get('remote.' + PACKAGE) || remote[PACKAGE]
           if (!ns || typeof ns.status !== 'function') {
             throw new Error(t('error_endpoint_missing'))
           }
