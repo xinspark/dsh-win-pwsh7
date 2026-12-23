@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Detect and validate PowerShell 7 for the Harness pwsh tool on Windows, and install it on request through the Microsoft Store — scripted or manual — while the pwsh tool stays blocked until a PowerShell 7 runtime actually resolves.",
   "engines": {
-    "dsh": ">=0.2.1-rc.3 <0.4.0-0"
+    "dsh": ">=0.2.1-rc.3 <0.5.0-0"
   },
   "license": "MIT",
   "icon": "./icon.svg",
@@ -57,7 +57,7 @@
     "prepublishOnly": "npm run check"
   },
   "dsh": {
-    "verifiedAgainst": "0.3.0-rc.2",
+    "verifiedAgainst": "0.4.0-alpha.1",
     "bundle": {
       "patch": "./cordis.patch.yml"
     },

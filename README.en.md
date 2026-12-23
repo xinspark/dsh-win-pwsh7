@@ -18,8 +18,8 @@ default executor then chooses the runtime itself, and the plugin still never wri
 ## Verified environment
 
 - Windows 10/11.
-- Verified on DSH **0.3.0-rc.2** (see `dsh.verifiedAgainst` in `package.json`).
-- Supported range: `>=0.2.1-rc.3 <0.4.0-0`. Ending the range at the next prerelease makes the
+- Verified on DSH **0.4.0-alpha.1** (npm package channel; see `dsh.verifiedAgainst` in `package.json`).
+- Supported range: `>=0.2.1-rc.3 <0.5.0-0`. Ending the range at the next prerelease makes the
   loader skip this bundle silently after every DSH patch release (no tools, no gate), so the upper
   bound follows the **minor** line.
 - The script path needs Microsoft Store; the manual path only needs the Store page.
