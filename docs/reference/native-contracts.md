@@ -8,15 +8,61 @@ Public documentation starts at [docs/README.md](../README.md); the upgrade check
 
 ## Baseline
 
-- DSH build: **0.3.0-rc.2** (every package below reports this version); desktop shell
-  **2.0.28-next**, `app.asar` 380,512,227 bytes. This patch moved **no runtime code** — see the
-  rc.1 → rc.2 reconciliation below.
-- Plugin baseline: **0.3.3** (`package.json` `dsh.verifiedAgainst` = **0.3.0-rc.2**), with
-  `engines.dsh` at `>=0.2.1-rc.3 <0.4.0-0`. 0.3.2 was `0.3.0-rc.1`; 0.3.1 was `0.2.3-alpha.4`;
+- DSH build: **0.4.0-rc.1** (every package below reports this version). Read from the installed
+  desktop shell (DeepSeek Harness 0.4.0-rc.1, `app.asar` 248,395,180 bytes) unpacked into a
+  temporary directory; the 12 harness packages are one coherent 0.4.0-rc.1 build.
+- Plugin baseline: **0.3.3** worktree (`package.json` `dsh.verifiedAgainst` = **0.4.0-rc.1**),
+  with `engines.dsh` at `>=0.2.1-rc.3 <0.5.0-0`. 0.3.3 shipped against **0.3.0-rc.2**; 0.3.2 was
+  `0.3.0-rc.1`; 0.3.1 was `0.2.3-alpha.4`;
   0.3.0 removed the UTF-8 console bridge on **0.2.2-rc.5**; 0.2.11 was the probe-cost release on
   **0.2.2-rc.3** and added the three slot checks; 0.2.9 shipped against **0.2.2-rc.1**; 0.2.5 was
   verified against **0.2.1-rc.3 / rc.4**.
 - The plugin itself is installed from a tarball; this file is about the **harness**, not the plugin.
+
+### Package-level reconciliation, 0.4.0-alpha.1 → 0.4.0-rc.1
+
+`node tools/reconcile-build.mjs --from 0.4.0-alpha.1` — **code moved**: 2 runtime JS files changed,
+`dsh-jobs/lib/index.js` and `dsh-agent/lib/index.js`; everything else is rebuild output. Both edits
+are the 0.4.0-alpha.2 `workspace-session-stop-session-ids` guide applied to the harness itself: the
+`workspace/session-stop` listener takes `{ sessionIds }` instead of `{ sessionId }`, and the job
+kill reason is `session stopped` instead of `session archived`. This plugin listens to neither
+event and starts its install job over `jobs.start`; the job handle shape (`append`,
+`updateProgress`) is untouched. `dsh-tools` added its compiled `lib/types/*.js` mirrors and
+refreshed `lib/types/*.d.ts` and source maps (`lib/index.js` hash unchanged, chunk still
+`shared-C64KO75P.js`); `dsh-pwsh-local` and `dsh-subprocess` carry type-declaration edits only.
+`dsh-pwsh-sandbox`, `dsh-tool-pwsh`, `dsh-shell`, `dsh-jobs-local`, `dsh-config-editor`,
+`dsh-system-prompt` and `dsh-scope` are byte-identical outside `package.json`. The 40-check gate
+passes on 0.4.0-rc.1 without touching an assertion. No upgrade guide was published for
+0.4.0-rc.1 itself — the newest guides in the package are the alpha.2 set (including
+`workspace-session-stop-session-ids`, `ptc-remove-execution-mode`, `cordis-std-timer`,
+`agent-loop-create`) and alpha.3's `llm-type-map-declarations`, and none of them names an API this
+plugin calls.
+
+### Package-level reconciliation, 0.3.0-rc.2 → 0.4.0-alpha.1
+
+`node tools/reconcile-build.mjs --from 0.3.0-rc.2` — **code moved**: 59 files across 8 of the 12
+packages (`dsh-tools`, `dsh-pwsh-sandbox`, `dsh-tool-pwsh`, `dsh-pwsh-local`, `dsh-jobs`,
+`dsh-jobs-local`, `dsh-system-prompt`, `dsh-agent`); `dsh-shell`, `dsh-config-editor`,
+`dsh-subprocess` and `dsh-scope` are byte-identical, and `dsh-jobs`'s `lib/index.js` hash did not
+move either (its change is in `lib/types`). The content-hashed chunk moved again
+(`shared-DQyaYz78.js` → `shared-C64KO75P.js`) with no contract broken. The 40-check gate passes on
+0.4.0-alpha.1 without touching an assertion.
+
+Upstream breaking changes in this jump, and how they land on this plugin:
+
+- **Associated service keys** now use `:` instead of `.` (`remote.<ns>` → `remote:<ns>`,
+  `connection.authentication` → `connection:authentication`, `uiSession.sessionStatus` →
+  `uiSession:sessionStatus`). 0.4 still normalises the dot form; a later release drops it. The
+  client half asks for `remote:<pkg>` first and falls back to `remote.<pkg>`, so one bundle serves
+  0.3 and 0.4 hosts.
+- `@deepseek-ai/dsh-agent` no longer exports `agentCarrier`; `Workspace.path` is gone in favour of
+  `workspaceRegistry.environments.mainDirectory(...)`; `agent/request-error` became
+  `agent/request-finish`. This plugin imports `defineTool` only and touches none of them.
+- `ctx.on/once` boolean third argument became `EventOptions`; `JobRegistry` gained `detach()`.
+  Neither is called by this plugin.
+
+Contract-table line numbers below were captured on the 0.3.0-rc.2 build and have not been re-cited
+for 0.4.0-alpha.1; the symbols are what the gate reads.
 
 ### Package-level reconciliation, 0.3.0-rc.1 → 0.3.0-rc.2
 
@@ -114,29 +160,30 @@ comparable with the rc.1 table; hashes are:
 - `dsh-shell/lib/index.js` still exports the `ShellExecutor` service registered as `ctx.shell`
   (`:83`); the pwsh executor still subclasses it.
 
-File counts and bytes are the package subtree inside `app.asar`; `lib/index.js sha256` is the first
-16 hex characters of the file the contract was read from. Recompute them on the next upgrade
-instead of trusting this table. For the rc.1 → rc.2 step only `dsh-tools` and `dsh-shell` changed
-(two `.d.ts` comments, no code); every `lib/index.js` hash is therefore unchanged from rc.1 — the
-table and the tool agree.
+File counts and bytes are the package subtree of the installed package (0.4.0-rc.1: npm tarball;
+earlier baselines: npm tarball from 0.4.0-alpha.1 on, `app.asar` before that); `lib/index.js
+sha256` is the first 16 hex characters of the file the contract was read from. Recompute them on
+the next upgrade instead of trusting this table. For the rc.1 → rc.2 step only `dsh-tools` and
+`dsh-shell` changed (two `.d.ts` comments, no code); the rc.2 → 0.4.0-alpha.1 and alpha.1 → rc.1
+steps are recorded in the delta sections above.
 
 | Package | Version | Files / bytes | `lib/index.js` sha256(16) |
 |---|---|---|---|
-| dsh-tools | 0.3.0-rc.2 | 30 / 379,759 | `836457f3df579106` |
-| dsh-pwsh-sandbox | 0.3.0-rc.2 | 16 / 49,200 | `bed19d2cea875b15` |
-| dsh-tool-pwsh | 0.3.0-rc.2 | 17 / 122,149 | `112895a8c7db4162` |
-| dsh-pwsh-local | 0.3.0-rc.2 | 16 / 69,443 | `949ec314bb305df3` |
-| dsh-shell | 0.3.0-rc.2 | 9 / 47,433 | `258ec42b4392ba14` |
-| dsh-jobs | 0.3.0-rc.2 | 18 / 71,406 | `40ee765cbae121ee` |
-| dsh-jobs-local | 0.3.0-rc.2 | 18 / 105,779 | `025488230a7e6d36` |
-| dsh-config-editor | 0.3.0-rc.2 | 170 / 643,303 | `344dc25df017178e` |
-| dsh-system-prompt | 0.3.0-rc.2 | 17 / 125,546 | `8b77eb8261320dcd` |
-| dsh-subprocess | 0.3.0-rc.2 | 11 / 66,435 | `04ae23eb9704bb8b` |
-| dsh-agent | 0.3.0-rc.2 | 30 / 210,456 | `337db845f34d0525` |
-| dsh-scope | 0.3.0-rc.2 | 8 / 44,483 | `2829df71d76e0894` |
+| dsh-tools | 0.4.0-rc.1 | 91 / 762,031 | `eb3d4e10ef64681b` |
+| dsh-pwsh-sandbox | 0.4.0-rc.1 | 22 / 63,844 | `13a73e882f8b56d4` |
+| dsh-tool-pwsh | 0.4.0-rc.1 | 26 / 156,658 | `41c4f4fedef156be` |
+| dsh-pwsh-local | 0.4.0-rc.1 | 22 / 93,938 | `b43f225ae48aac90` |
+| dsh-shell | 0.4.0-rc.1 | 18 / 71,096 | `258ec42b4392ba14` |
+| dsh-jobs | 0.4.0-rc.1 | 36 / 115,113 | `2d97e4026cd27fcd` |
+| dsh-jobs-local | 0.4.0-rc.1 | 30 / 155,050 | `e1de4b5ad353cc5a` |
+| dsh-config-editor | 0.4.0-rc.1 | 18 / 77,256 | `344dc25df017178e` |
+| dsh-system-prompt | 0.4.0-rc.1 | 26 / 191,116 | `556fe17b5079a1b2` |
+| dsh-subprocess | 0.4.0-rc.1 | 23 / 101,112 | `04ae23eb9704bb8b` |
+| dsh-agent | 0.4.0-rc.1 | 54 / 305,164 | `e233ddc25a2a04da` |
+| dsh-scope | 0.4.0-rc.1 | 14 / 66,454 | `2829df71d76e0894` |
 
 `dsh-tools/lib/pipeline.js` has been a 357-byte re-export since 0.2.3-alpha.4; the implementation
-lives in `lib/shared-<content hash>.js` (`shared-DQyaYz78.js` as of 0.3.0-rc.1). The contract
+lives in `lib/shared-<content hash>.js` (`shared-C64KO75P.js` as of 0.4.0-rc.1). The contract
 below cites symbols — never a file name and never a hash.
 
 ## Contracts the plugin relies on
@@ -187,8 +234,8 @@ gate is green. Do not claim a build is verified against a DSH version the gate h
 
 ## Known limits
 
-- The rc.1 → rc.3, rc.3 → rc.5, rc.5 → alpha.4 and alpha.4 → 0.3.0-rc.1 snapshots live in this
-  file (the delta sections above).
+- The rc.1 → rc.3, rc.3 → rc.5, rc.5 → alpha.4, alpha.4 → 0.3.0-rc.1, 0.3.0-rc.2 → 0.4.0-alpha.1
+  and 0.4.0-alpha.1 → 0.4.0-rc.1 snapshots live in this file (the delta sections above).
   Older tables live in git history; capture the current table before the next baseline jump.
 - The client slot names are checked against the live page, not by this gate; the client half's own
   gate covers its registrations. A slot rename remains a release-time inspection item.
