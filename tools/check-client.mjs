@@ -437,7 +437,7 @@ const remoteCtx = {
         },
       }
     }
-    if (key === 'remote.dsh-win-pwsh7') {
+    if (key === 'remote:dsh-win-pwsh7') {
       return {
         status: () => {
           remoteCalls.push('status')
@@ -475,6 +475,46 @@ check('the Remote flow mounts the namespace, calls the endpoint and renders the 
     'the raw model-facing report still leaks into the status card')
   const facts = elementsOf(remoteSection({ subject: { pkg: 'dsh-win-pwsh7' } }), 'dd')
   assert.equal(facts.length, 3, `expected three status facts, found ${facts.length}`)
+})
+
+// DSH 0.3 hosts expose the Remote namespace under the old dot key only (`remote.<pkg>`); the
+// client tries the 0.4 colon key first, so the dot key must remain a working fallback.
+const legacyKeyRegisteredBefore = registered.length
+const legacyKeyCalls = []
+const legacyKeyCtx = {
+  ...ctx,
+  get: (key) => {
+    if (key === 'remote') {
+      return {
+        $mount: (spec) => {
+          legacyKeyCalls.push(spec.package)
+          return Promise.resolve({ mounted: true })
+        },
+      }
+    }
+    if (key === 'remote.dsh-win-pwsh7') {
+      return {
+        status: () => {
+          legacyKeyCalls.push('status')
+          return Promise.resolve({ ok: true, value: { report: 'DOT KEY', gate: allowGate } })
+        },
+      }
+    }
+    return undefined
+  },
+}
+client.apply(legacyKeyCtx)
+const legacyKeySection = registered.slice(legacyKeyRegisteredBefore)
+  .find((item) => item.registration.name === 'plugins.detail.section'
+    && item.registration.id === 'dsh-win-pwsh7.diagnostics')?.component
+const legacyKeyButton = elementsOf(legacyKeySection({ subject: { pkg: 'dsh-win-pwsh7' } }), 'button')[0]
+legacyKeyButton.props.onClick()
+await new Promise((resolve) => setTimeout(resolve, 0))
+
+check('the dot-key Remote namespace still resolves for DSH 0.3 hosts', () => {
+  assert.deepEqual(legacyKeyCalls, ['dsh-win-pwsh7', 'status'], `the fallback called ${legacyKeyCalls.join(', ')}`)
+  assert.ok(textsOf(legacyKeySection({ subject: { pkg: 'dsh-win-pwsh7' } })).includes('PowerShell 7.6.9'),
+    'the dot-key fallback did not reach the status facts')
 })
 
 // A client half can briefly run against an older Host half: that Host answers only `report`.

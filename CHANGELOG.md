@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased — DSH 0.4.0-rc.1
+
+- **`engines.dsh` is now `>=0.2.1-rc.3 <0.5.0-0`.** `0.4.0-rc.1` falls outside the old
+  `<0.4.0-0` bound, so the loader skipped the bundle; the bound follows the minor line, as
+  `check-host.mjs` requires. `dsh.verifiedAgainst` is now `0.4.0-rc.1` (the installed desktop
+  shell 0.4.0-rc.1, `app.asar` 248,395,180 bytes; its 12 harness packages are one coherent
+  0.4.0-rc.1 build).
+- **Client: the Remote namespace key follows DSH 0.4.** 0.4 names associated services with `:`
+  (`remote:<pkg>`) instead of `.` (`remote.<pkg>`); the dot form is still normalised today and
+  will be dropped later. The client half asks for `remote:dsh-win-pwsh7` first and falls back to
+  the dot key, so one bundle serves both 0.3 and 0.4 hosts. `check-client` now exercises the
+  colon key and adds a fallback check for the dot key.
+- **Measured: alpha.1 → rc.1 moved two runtime files, contracts intact.**
+  `node tools/reconcile-build.mjs --from 0.4.0-alpha.1` reports 2 runtime JS files changed:
+  `dsh-jobs/lib/index.js` and `dsh-agent/lib/index.js` only switch the `workspace/session-stop`
+  listener to the 0.4.0-alpha.2 `{ sessionIds }` request and the `session stopped` kill reason;
+  this plugin listens to neither event and starts its install job over `jobs.start` unchanged.
+  The rest is rebuild output (`lib/types/*.js` added, `lib/types/*.d.ts` and `.map` refreshed);
+  `dsh-tools` keeps its `shared-C64KO75P.js` chunk. From the 0.3.0-rc.2 baseline,
+  `--from 0.3.0-rc.2` reports 145 changed files across the same 8 packages
+  (`shared-DQyaYz78.js` → `shared-C64KO75P.js`), and the 40-check native gate stays green
+  without touching an assertion. None of the 0.4 breaking changes (`agentCarrier` removal,
+  `Workspace.path`, `agent/request-error`, `ctx.on` options) is used by this plugin.
+- **Verified.** Four gates green on 0.4.0-rc.1 (host, client, native 40, docs 26), read from the
+  desktop shell's `app.asar`.
+
 ## 0.3.3 — re-verified on DSH 0.3.0-rc.2 (declaration only)
 
 - **No runtime code changed.** The instance moved from harness `0.3.0-rc.1` (desktop shell
