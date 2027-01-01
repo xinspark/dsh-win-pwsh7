@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.3.4 — re-verified on DSH 0.4.0-rc.2; engines widened to <0.5.0-0
+
+- **No runtime code changed.** The instance moved from harness `0.3.0-rc.2` (desktop shell
+  2.0.28-next) to **`0.4.0-rc.2`** (shell **2.0.32-next**, `app.asar` 376,457,445 bytes).
+  `dsh.verifiedAgainst` is now `0.4.0-rc.2` and `engines.dsh` moves to
+  `>=0.2.1-rc.3 <0.5.0-0` — the upper bound follows the minor rule. Without the widening the
+  loader skips the bundle: the profile log carries `bundle.skipped` for
+  `dsh-win-pwsh7@0.3.3` (`{"engines.dsh":">=0.2.1-rc.3 <0.4.0-0"}`) and `pwsh7_status` answers
+  `unknown tool`.
+- **Measured: crossing the minor moved code.** `node tools/reconcile-build.mjs --from
+  0.3.0-rc.2` reports 145 changed files across all 12 packages (the rc.2 → rc.3 step was zero
+  migration). `dsh-shell`, `dsh-config-editor`, `dsh-subprocess` and `dsh-scope` keep their
+  `lib/index.js` hash. The hashed chunk moved again (`shared-DQyaYz78.js` →
+  `shared-C64KO75P.js`); the guard triple is at `1449 / 1465 / 1474`, and the gate's `libSources`
+  scan needed no change.
+- **Upgrade guides for the 0.4 line do not reach this plugin**: `tool-registry-selector`,
+  `cordis-associate-colon`, `cordis-std-timer`, `job-registry-detach`, `agent-loop-create` and
+  the rest were read item by item; the plugin references none of those packages or keys, uses
+  Node's global timers, and only consumes `jobs.start()`.
+- **Verified.** Four gates green on the new build (host, client, native 40, docs 26); live
+  behaviour without the plugin: `chcp` 936, `pwsh` 7.7.1 with `&&` chain, four nested-Chinese
+  cases, and `pwsh7_status` unavailable until the updated plugin is installed and the instance
+  restarted.
+
 ## 0.3.3 — re-verified on DSH 0.3.0-rc.2 (declaration only)
 
 - **No runtime code changed.** The instance moved from harness `0.3.0-rc.1` (desktop shell

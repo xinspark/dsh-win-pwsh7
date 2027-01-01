@@ -87,7 +87,15 @@ DSH 验证，`client.js` 里的界面字典刷新页面即可。
 
 ## 7. 当前状态（事实）
 
-- **0.3.3 已发布（2026-12-15）**：npm `dist-tags.latest = 0.3.3`，`gitHead = ffe5139`，25 个文件，
+- **0.3.4（本地完成，未发布）**：实例更新到 DSH `0.4.0-rc.2`（桌面壳 2.0.32-next，`app.asar`
+  376,457,445 字节）。旧版 0.3.3 被 `engines.dsh = ">=0.2.1-rc.3 <0.4.0-0"` 挡住：profile 日志
+  `2027-01-01T08:15:29Z` 起 `bundle.skipped` ×2，`pwsh7_status` 报 `unknown tool`。
+  包级对账 `--from 0.3.0-rc.2`：**145 个文件 / 12 个包**有代码变化（跨 minor），chunk 改名
+  `shared-DQyaYz78.js → shared-C64KO75P.js`（guard 三件套 `1449/1465/1474`）；四套门全绿
+  （native 40 项、文档 26 篇）；升级指南（`v0.3.0-rc.4` 起至 `v0.4.0-rc.2`）逐条读过，无一命中。
+  改动：`version 0.3.4`、`verifiedAgainst 0.4.0-rc.2`、`engines.dsh` → `>=0.2.1-rc.3 <0.5.0-0`，
+  文档同步。**待实机复核与发布**。
+- 0.3.3 已发布（2026-12-15）：npm `dist-tags.latest = 0.3.3`，`gitHead = ffe5139`，25 个文件，
   `shasum = e444704162b10dd7a06ceec73726b2a6dccee31b`（与本地 `npm pack` 逐位相同），
   `integrity = sha512-pJsAGVDk…`，带 SLSA provenance；Actions `ci` run `49381212339`、`publish` run
   `49381221800` 均 success；Release

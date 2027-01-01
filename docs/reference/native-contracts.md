@@ -8,15 +8,37 @@ Public documentation starts at [docs/README.md](../README.md); the upgrade check
 
 ## Baseline
 
-- DSH build: **0.3.0-rc.2** (every package below reports this version); desktop shell
-  **2.0.28-next**, `app.asar` 380,512,227 bytes. This patch moved **no runtime code** — see the
-  rc.1 → rc.2 reconciliation below.
-- Plugin baseline: **0.3.3** (`package.json` `dsh.verifiedAgainst` = **0.3.0-rc.2**), with
-  `engines.dsh` at `>=0.2.1-rc.3 <0.4.0-0`. 0.3.2 was `0.3.0-rc.1`; 0.3.1 was `0.2.3-alpha.4`;
-  0.3.0 removed the UTF-8 console bridge on **0.2.2-rc.5**; 0.2.11 was the probe-cost release on
-  **0.2.2-rc.3** and added the three slot checks; 0.2.9 shipped against **0.2.2-rc.1**; 0.2.5 was
-  verified against **0.2.1-rc.3 / rc.4**.
+- DSH build: **0.4.0-rc.2** (every package below reports this version); desktop shell
+  **2.0.32-next**, `app.asar` 376,457,445 bytes. Crossing into the 0.4 line moved code in all
+  twelve packages — see the 0.3 → 0.4.0-rc.2 reconciliation below.
+- Plugin baseline: **0.3.4** (`package.json` `dsh.verifiedAgainst` = **0.4.0-rc.2**), with
+  `engines.dsh` at `>=0.2.1-rc.3 <0.5.0-0`. 0.3.3 was `0.3.0-rc.2`; 0.3.2 was `0.3.0-rc.1`;
+  0.3.1 was `0.2.3-alpha.4`; 0.3.0 removed the UTF-8 console bridge on **0.2.2-rc.5**; 0.2.11
+  was the probe-cost release on **0.2.2-rc.3** and added the three slot checks; 0.2.9 shipped
+  against **0.2.2-rc.1**; 0.2.5 was verified against **0.2.1-rc.3 / rc.4**.
 - The plugin itself is installed from a tarball; this file is about the **harness**, not the plugin.
+
+### Package-level reconciliation, 0.3.0-rc.2 → 0.4.0-rc.2
+
+`node tools/reconcile-build.mjs --from 0.3.0-rc.2` — **code moved**: 145 files differ across all
+12 packages (the same count is measured from rc.3; the rc.2 → rc.3 step itself was zero
+migration). Crossing a minor looks like this.
+
+1. **Blocked, not broken.** `0.4.0-rc.2` fell outside `engines.dsh = ">=0.2.1-rc.3 <0.4.0-0"`;
+   the host skipped `dsh-win-pwsh7@0.3.3` (`bundle.skipped`, the profile log carries the
+   requirements verbatim) and `pwsh7_status` answered `unknown tool`. Four gates were green on
+   the same build (native 40/40), so the code was fine. The range now follows the minor rule:
+   `>=0.2.1-rc.3 <0.5.0-0`.
+2. **The hashed chunk moved again** (`shared-DQyaYz78.js` → `shared-C64KO75P.js`; the asar still
+   ships the previous file as well, `lib/pipeline.js` re-exports the new one). The guard triple
+   sits at **1449 / 1465 / 1474**. The `libSources` scan in the gate needed no assertion change
+   (see [experience 09](../experience/09-文件名带哈希.md)).
+3. **Upgrade guides for the 0.4 line read item by item**: `tool-registry-selector` (removes
+   `@deepseek-ai/dsh-agent-tool-presentation`), `cordis-associate-colon` (associated service
+   keys use `:`), `cordis-std-timer` (timer service → `std:timer`), `job-registry-detach`
+   (`JobRegistry.detach()`), `agent-loop-create` (`ctx.agents.create()`), plus the
+   auth/compaction/CUA/workspace items. None reaches this plugin: it references none of those
+   packages or keys, uses Node's global timers, and only consumes `jobs.start()`.
 
 ### Package-level reconciliation, 0.3.0-rc.1 → 0.3.0-rc.2
 
@@ -116,43 +138,43 @@ comparable with the rc.1 table; hashes are:
 
 File counts and bytes are the package subtree inside `app.asar`; `lib/index.js sha256` is the first
 16 hex characters of the file the contract was read from. Recompute them on the next upgrade
-instead of trusting this table. For the rc.1 → rc.2 step only `dsh-tools` and `dsh-shell` changed
-(two `.d.ts` comments, no code); every `lib/index.js` hash is therefore unchanged from rc.1 — the
-table and the tool agree.
+instead of trusting this table. All twelve rows were recomputed on **0.4.0-rc.2**; `dsh-shell`,
+`dsh-config-editor`, `dsh-subprocess` and `dsh-scope` keep their `lib/index.js` hash (type-only
+changes), the other eight moved with the 0.4 line — the table and the tool agree.
 
 | Package | Version | Files / bytes | `lib/index.js` sha256(16) |
 |---|---|---|---|
-| dsh-tools | 0.3.0-rc.2 | 30 / 379,759 | `836457f3df579106` |
-| dsh-pwsh-sandbox | 0.3.0-rc.2 | 16 / 49,200 | `bed19d2cea875b15` |
-| dsh-tool-pwsh | 0.3.0-rc.2 | 17 / 122,149 | `112895a8c7db4162` |
-| dsh-pwsh-local | 0.3.0-rc.2 | 16 / 69,443 | `949ec314bb305df3` |
-| dsh-shell | 0.3.0-rc.2 | 9 / 47,433 | `258ec42b4392ba14` |
-| dsh-jobs | 0.3.0-rc.2 | 18 / 71,406 | `40ee765cbae121ee` |
-| dsh-jobs-local | 0.3.0-rc.2 | 18 / 105,779 | `025488230a7e6d36` |
-| dsh-config-editor | 0.3.0-rc.2 | 170 / 643,303 | `344dc25df017178e` |
-| dsh-system-prompt | 0.3.0-rc.2 | 17 / 125,546 | `8b77eb8261320dcd` |
-| dsh-subprocess | 0.3.0-rc.2 | 11 / 66,435 | `04ae23eb9704bb8b` |
-| dsh-agent | 0.3.0-rc.2 | 30 / 210,456 | `337db845f34d0525` |
-| dsh-scope | 0.3.0-rc.2 | 8 / 44,483 | `2829df71d76e0894` |
+| dsh-tools | 0.4.0-rc.2 | 47 / 600,453 | `eb3d4e10ef64681b` |
+| dsh-pwsh-sandbox | 0.4.0-rc.2 | 16 / 48,258 | `13a73e882f8b56d4` |
+| dsh-tool-pwsh | 0.4.0-rc.2 | 17 / 120,218 | `41c4f4fedef156be` |
+| dsh-pwsh-local | 0.4.0-rc.2 | 16 / 68,511 | `9faf1be744526bbd` |
+| dsh-shell | 0.4.0-rc.2 | 9 / 47,433 | `258ec42b4392ba14` |
+| dsh-jobs | 0.4.0-rc.2 | 18 / 72,785 | `2d97e4026cd27fcd` |
+| dsh-jobs-local | 0.4.0-rc.2 | 18 / 106,098 | `e1de4b5ad353cc5a` |
+| dsh-config-editor | 0.4.0-rc.2 | 170 / 643,274 | `344dc25df017178e` |
+| dsh-system-prompt | 0.4.0-rc.2 | 17 / 129,906 | `556fe17b5079a1b2` |
+| dsh-subprocess | 0.4.0-rc.2 | 11 / 66,435 | `04ae23eb9704bb8b` |
+| dsh-agent | 0.4.0-rc.2 | 30 / 203,910 | `e233ddc25a2a04da` |
+| dsh-scope | 0.4.0-rc.2 | 8 / 44,483 | `2829df71d76e0894` |
 
 `dsh-tools/lib/pipeline.js` has been a 357-byte re-export since 0.2.3-alpha.4; the implementation
-lives in `lib/shared-<content hash>.js` (`shared-DQyaYz78.js` as of 0.3.0-rc.1). The contract
+lives in `lib/shared-<content hash>.js` (`shared-C64KO75P.js` as of 0.4.0-rc.2). The contract
 below cites symbols — never a file name and never a hash.
 
 ## Contracts the plugin relies on
 
 | Fact | Symbol and evidence | Behavior verified | Used by |
 |---|---|---|---|
-| The `pwsh` tool is registered under that exact name and executes through `ctx.shell` | `dsh-tool-pwsh/lib/index.js:490-491` `defineTool({ name: "pwsh" })`; `:653` `execute`; `:674/685/697` `ctx.shell.resolve`; `:703` `ctx.shell.execute`; exports `name = "tool-pwsh"`, `inject` includes `tools`, `shell`, `systemPrompt` | A global guard on `exec.name === "pwsh"` sees the call; the path the tool spawns is the executor's resolved path | gate |
-| The exact executable the pwsh tool will spawn | `dsh-pwsh-local/lib/index.js:157-163` `PwshLocalExecutor.pwshPath` getter; `:200-207` `argv()` uses it; `dsh-pwsh-sandbox/lib/index.js:118` `SandboxPwshExecutor extends PwshLocalExecutor`; `dsh-shell/lib/index.js:83` the `ShellExecutor` service registered as `ctx.shell` | `ctx.get('shell').pwshPath` is the live resolved path; reading the getter re-resolves when the declared config changes | gate / report |
-| The executor caches the resolved path | `dsh-pwsh-local/lib/index.js` fields `declaredPwshPath` / `resolvedPwshPath`; getter only re-resolves when the declared value differs | An install performed while the host runs leaves the cached 5.1 path; writing a sentinel into `declaredPwshPath` forces the same getter to re-run the resolver. Feature-detected; without the fields the report prints pin + reload | install / status |
+| The `pwsh` tool is registered under that exact name and executes through `ctx.shell` | `dsh-tool-pwsh/lib/index.js:485-486` `defineTool({ name: "pwsh" })`; `:637` `execute`; `:663/674/686` `ctx.shell.resolve`; `:692` `ctx.shell.execute`; exports `name = "tool-pwsh"` (`:229`), `inject` includes `tools`, `shell`, `systemPrompt` | A global guard on `exec.name === "pwsh"` sees the call; the path the tool spawns is the executor's resolved path | gate |
+| The exact executable the pwsh tool will spawn | `dsh-pwsh-local/lib/index.js:149-155` `PwshLocalExecutor.pwshPath` getter; `:199-206` `argv()` uses it; `dsh-pwsh-sandbox/lib/index.js:111` `SandboxPwshExecutor extends PwshLocalExecutor`; `dsh-shell/lib/index.js:83` the `ShellExecutor` service registered as `ctx.shell` | `ctx.get('shell').pwshPath` is the live resolved path; reading the getter re-resolves when the declared config changes | gate / report |
+| The executor caches the resolved path | `dsh-pwsh-local/lib/index.js:145` / `:147` fields `declaredPwshPath` / `resolvedPwshPath`; getter only re-resolves when the declared value differs | An install performed while the host runs leaves the cached 5.1 path; writing a sentinel into `declaredPwshPath` forces the same getter to re-run the resolver. Feature-detected; without the fields the report prints pin + reload | install / status |
 | A configured `pwshPath` is trusted as-is | `dsh-pwsh-local/lib/index.js:59-65` `resolvePwshPath`: a non-empty configured value is returned before any existence check | A pin pointing at a missing file fails at spawn; there is no fallback to 5.1 | config guidance |
 | Default resolution order | `dsh-pwsh-local/lib/index.js:23-34` `candidatePwshPaths`; `:42-49` `candidateExists` | `%ProgramFiles%\PowerShell\7\pwsh.exe` → every PATH entry → `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe`; a file or a reparse point qualifies | detection |
-| Guards are global, synchronous, monotonic, and deny with a reason | `dsh-tools/lib/index.js:649` `guard`; `:657` `checkGuards` returns the first denial reason (0.2.1 exposed it as `guardReason`; 0.2.2 renamed it and removed `ToolRuntime.prepareExecution`); `:453-467` `restrict` requires an agent scope; `dsh-tools/lib/pipeline.js:402` reads the guards, `:404-418` materializes `content: [{type: "text", text: \`Error: <reason>\`}]`, `isError: true`, `error.message = reason` | A plain-context guard covers every agent; no later guard can force-allow; the model sees the reason as the tool error | gate |
-| `tools/pre-execute` runs before guards | `dsh-tools/lib/pipeline.js:386` waterfall, then `:402` `checkGuards` | An async listener can refresh the gate for `pwsh` before the synchronous guard reads it | gate freshness |
-| The install job handle exposes `append` and `updateProgress` | `dsh-jobs-local/lib/index.js:436-442`: `start` builds `handle = { append, updateProgress }`, calls `spec.run(handle)` | The existing install job spec is compatible; `jobs.start` requires a job controller for the owner | install job |
-| `configEditor.entries()` only exposes `include`-owned rows | `dsh-config-editor/lib/index.js:31` filters `entry.parent.tree.ctx.fiber.entry?.id === "include"`; `:69` `edit` writes the profile patch | A Desktop-generated live executor row may not be addressable; scanning rows is not a reliable "what runs" source | report / config guidance |
-| The pwsh prompt section has a stable placement | `dsh-system-prompt/lib/index.js:18` `TOOL_PWSH: 1010`; `:264` `SystemPrompt.getSectionOrder` | `getSectionOrder('TOOL_PWSH')` is the right anchor for `tool:pwsh-runtime` | prompt |
+| Guards are global, synchronous, monotonic, and deny with a reason | `dsh-tools/lib/index.js:849` `guard`; `:857` `checkGuards` returns the first denial reason (0.2.1 exposed it as `guardReason`; 0.2.2 renamed it and removed `ToolRuntime.prepareExecution`); `:571-585` `restrict` requires an agent scope; `dsh-tools/lib/shared-C64KO75P.js:1465` reads the guards, `:1468-1480` materializes `content: [{type: "text", text: \`Error: <reason>\`}]`, `isError: true`, `error.message = reason` | A plain-context guard covers every agent; no later guard can force-allow; the model sees the reason as the tool error | gate |
+| `tools/pre-execute` runs before guards | `dsh-tools/lib/shared-C64KO75P.js:1449` waterfall, then `:1465` `checkGuards` | An async listener can refresh the gate for `pwsh` before the synchronous guard reads it | gate freshness |
+| The install job handle exposes `append` and `updateProgress` | `dsh-jobs-local/lib/index.js:410` `start`; `:428-437` `handle = { append, updateProgress }` (`append` at `:430`, `updateProgress` at `:433`), `spec.run(handle)` at `:437` | The existing install job spec is compatible; `jobs.start` requires a job controller for the owner | install job |
+| `configEditor.entries()` only exposes `include`-owned rows | `dsh-config-editor/lib/index.js:42` filters `entry.parent.tree.ctx.fiber.entry?.id === "include"`; `:115` `edit` writes the profile patch | A Desktop-generated live executor row may not be addressable; scanning rows is not a reliable "what runs" source | report / config guidance |
+| The pwsh prompt section has a stable placement | `dsh-system-prompt/lib/index.js:240` `TOOL_PWSH: 1010`; `:526` `SystemPrompt.getSectionOrder` | `getSectionOrder('TOOL_PWSH')` is the right anchor for `tool:pwsh-runtime` | prompt |
 | Client slots used by the page still exist | `dsh-client-ui-plugin-manager/lib/client.js`: the `children` map of the `main` slot registration declares `"plugins.row.config":{kind:\`keyed\`,scope:\`root\`}` and `"plugins.detail.section":{kind:\`list\`,scope:\`root\`}`; two `renderSlot(\`plugins.row.config\`,{view:\`page\`,form},{entryKey:key})` / `renderSlot(\`plugins.detail.section\`,{subject})` call sites render them | The detail page, the configure section and the star section keep rendering; a renamed or re-kinded slot drops them **silently**, which is why `check-native-contracts` now asserts the declaration, the kind and the render site | client |
 
 ## Findings that changed the plan
@@ -187,8 +209,8 @@ gate is green. Do not claim a build is verified against a DSH version the gate h
 
 ## Known limits
 
-- The rc.1 → rc.3, rc.3 → rc.5, rc.5 → alpha.4 and alpha.4 → 0.3.0-rc.1 snapshots live in this
-  file (the delta sections above).
+- The rc.1 → rc.3, rc.3 → rc.5, rc.5 → alpha.4, alpha.4 → 0.3.0-rc.1 and 0.3.0-rc.2 → 0.4.0-rc.2
+  snapshots live in this file (the delta sections above).
   Older tables live in git history; capture the current table before the next baseline jump.
 - The client slot names are checked against the live page, not by this gate; the client half's own
   gate covers its registrations. A slot rename remains a release-time inspection item.
