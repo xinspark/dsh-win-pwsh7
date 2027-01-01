@@ -87,14 +87,23 @@ DSH 验证，`client.js` 里的界面字典刷新页面即可。
 
 ## 7. 当前状态（事实）
 
-- **0.3.4（本地完成，未发布）**：实例更新到 DSH `0.4.0-rc.2`（桌面壳 2.0.32-next，`app.asar`
-  376,457,445 字节）。旧版 0.3.3 被 `engines.dsh = ">=0.2.1-rc.3 <0.4.0-0"` 挡住：profile 日志
-  `2027-01-01T08:15:29Z` 起 `bundle.skipped` ×2，`pwsh7_status` 报 `unknown tool`。
+- **0.3.4 已发布（2027-01-01）**：npm `dist-tags.latest = 0.3.4`，`gitHead = 2fad2bc`，25 个文件，
+  `shasum = ed9b13b1a9fba55ac4df8e312f5954c1f6d1e3fa`（与本地 `npm pack` 逐位相同），
+  `integrity = sha512-Y/C5Mpq6B…`，带 SLSA provenance；Actions `ci` run `53114014876`、`publish` run
+  `53114018665` 均 success；Release
+  <https://github.com/XinSpark/dsh-win-pwsh7/releases/tag/v0.3.4>。
+  npm 异步处理约 1 分钟（约 60s 后 `npm view` 才可见——期间 404 不是失败信号）。
+  **内容**：跨 minor 到 DSH `0.4.0-rc.2`（桌面壳 2.0.32-next，`app.asar` 376,457,445 字节）：
+  `version 0.3.4`、`verifiedAgainst 0.4.0-rc.2`、`engines.dsh` → `>=0.2.1-rc.3 <0.5.0-0`（不改上界会被
+  loader 跳过：旧版 0.3.3 的 `bundle.skipped` ×2，`pwsh7_status` 报 `unknown tool`）；运行代码零改动；
   包级对账 `--from 0.3.0-rc.2`：**145 个文件 / 12 个包**有代码变化（跨 minor），chunk 改名
-  `shared-DQyaYz78.js → shared-C64KO75P.js`（guard 三件套 `1449/1465/1474`）；四套门全绿
-  （native 40 项、文档 26 篇）；升级指南（`v0.3.0-rc.4` 起至 `v0.4.0-rc.2`）逐条读过，无一命中。
-  改动：`version 0.3.4`、`verifiedAgainst 0.4.0-rc.2`、`engines.dsh` → `>=0.2.1-rc.3 <0.5.0-0`，
-  文档同步。**待实机复核与发布**。
+  `shared-DQyaYz78.js → shared-C64KO75P.js`（guard 三件套 `1449/1465/1474`）；升级指南（`v0.3.0-rc.4`
+  起至 `v0.4.0-rc.2`）逐条读过无一命中；四套门全绿（native 40 项、文档 26 篇）。**本机 profile 已装
+  0.3.4**（与 registry tarball 0/0/0），重启复核（宿主进程 16:44:40–16:45:45）：`chcp` 936、`pwsh`
+  7.7.1 + `&&` 链、编码四组正常、`pwsh7_status` 报 Store 家族别名 + Nothing to configure；新 run
+  `4d230a80`（`2027-01-01T08:44:51.457Z`）写出 `Executor rows:`，`plugin.snapshot`（`08:44:57.878Z`）
+  报 `enabled:true / fiberPhase:"active"`；日志里的 2 条 `bundle.skipped` 均属旧 run（0.3.3）。回滚材料：
+  `node_modules/dsh-win-pwsh7.bak-0.3.3`、`package.json.bak-20270101-1640`、`pnpm-lock.yaml.bak-20270101-1640`。
 - 0.3.3 已发布（2026-12-15）：npm `dist-tags.latest = 0.3.3`，`gitHead = ffe5139`，25 个文件，
   `shasum = e444704162b10dd7a06ceec73726b2a6dccee31b`（与本地 `npm pack` 逐位相同），
   `integrity = sha512-pJsAGVDk…`，带 SLSA provenance；Actions `ci` run `49381212339`、`publish` run
